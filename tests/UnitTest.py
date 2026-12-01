@@ -2,10 +2,10 @@
 
 Execution methods are provided for isolated and stateful commands:
 
-* run_isolated(...): runs one command with a fresh temporary XDG_DATA_HOME.
+* run_isolated(...): runs one command with a fresh temporary GRADES_DATA_HOME.
 * run_stateful(...): runs one command using shared data.
 * run_many(...): runs a sequence of stateful test cases in order, each in a
-  separate process but sharing the same temporary XDG_DATA_HOME.
+  separate process but sharing the same temporary GRADES_DATA_HOME.
 
 Each call is one test. Failures are written to stderr, counted, and do not
 prevent later tests from running.
@@ -85,7 +85,7 @@ class TestRunner:
     ) -> bool:
         command = [self.executable, *map(str, args)]
         env = os.environ.copy()
-        env["XDG_DATA_HOME"] = data_home
+        env["GRADES_DATA_HOME"] = data_home
 
         try:
             result = subprocess.run(
