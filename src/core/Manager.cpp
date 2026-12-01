@@ -92,7 +92,7 @@ std::string Manager::dump() const
 
 void Manager::clean()
 {
-  std::filesystem::remove(Config::DATA_DIR / "courses.json");
+  std::filesystem::remove(Config::DATA_FILE);
   _clean = true;
 }
 
@@ -102,11 +102,11 @@ Result<void> Manager::save() const
     return {};
 
   std::filesystem::create_directories(Config::DATA_DIR);
-  std::ofstream file(Config::DATA_DIR / "courses.json");
+  std::ofstream file(Config::DATA_FILE);
   nlohmann::json data = _courses;
 
   if (!file.is_open())
-    return fail(ErrorCode::CouldNotSaveDataToFile, Config::DATA_DIR.string() + "/courses.json");
+    return fail(ErrorCode::CouldNotSaveDataToFile, Config::DATA_FILE.string());
 
   file << data.dump(4);
 
@@ -115,7 +115,7 @@ Result<void> Manager::save() const
 
 Result<void> Manager::load()
 {
-  std::ifstream file(Config::DATA_DIR / "courses.json");
+  std::ifstream file(Config::DATA_FILE);
 
   if (!file.is_open())
     return {};

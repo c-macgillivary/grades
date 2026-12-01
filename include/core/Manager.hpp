@@ -36,7 +36,7 @@ public:
 
   static std::string getPath()
   {
-    return Config::DATA_DIR.string() + "/courses.json";
+    return Config::DATA_FILE.string();
   }
 
   Result<void> save() const;

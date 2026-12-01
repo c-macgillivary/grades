@@ -18,6 +18,7 @@ inline const std::filesystem::path DATA_DIR = []() -> std::filesystem::path
     return std::filesystem::path(xdgDataHome) / "grades";
   return std::filesystem::path(home) / ".local/share/grades";
 }();
+inline const std::filesystem::path DATA_FILE = DATA_DIR / "courses.json";
 } // namespace Config
 
 #endif
