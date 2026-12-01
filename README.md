@@ -11,4 +11,4 @@ Planned features include:
 - Highest possible final grade 
 - AND much more (seriously I have an ideas file with 40+ lines)
 
-Saves to `$XDG_DATA_HOME/grades/courses.json`, or `$HOME/.local/share/grades/courses.json` if `$XDG_DATA_HOME` is not set.
+Saves to `grades.json` in the first of these directories whose environment variable is set: `$GRADES_DATA_HOME`, `$XDG_DATA_HOME/grades`, or `$HOME/.local/share/grades`.
