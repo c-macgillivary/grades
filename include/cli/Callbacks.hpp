@@ -1,5 +1,5 @@
 #ifndef CALLBACKS_HPP
-#define CALLBACK_HPP
+#define CALLBACKS_HPP
 
 #include <string>
 
