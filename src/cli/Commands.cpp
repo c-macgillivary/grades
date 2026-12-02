@@ -89,7 +89,7 @@ void registerGradeCommands(CLI::App& app, Manager& manager)
   static bool showExact = false;
 
   grade_show->alias("s");
-  auto scoreFlag = grade_show->add_flag("-s,--score", showScore, "Show assessment grade as a score out of X points");
+  grade_show->add_flag("-s,--score", showScore, "Show assessment grade as a score out of X points");
   grade_show->get_formatter()->column_width(35);
   grade_show->add_option("<course_code>", code, "The course the grade is in")->required();
   grade_show->add_option("assessment_name", name, "The assessment's grade to be shown. Leave blank to show course grade");
@@ -112,5 +112,5 @@ void registerCommands(CLI::App& app, Manager& manager)
 
   // Register the command to appear in the help screen
   // Even though it is handled before CLI parsing
-  auto clean = app.add_subcommand("clean", "WARNING !!! REMOVES ALL STORED DATA !!! WARNING");
+  app.add_subcommand("clean", "WARNING !!! REMOVES ALL STORED DATA !!! WARNING");
 }
