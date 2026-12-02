@@ -11,8 +11,8 @@ class Assessment
 {
 private:
   std::string _name = "";
-  OptionalGrade _grade;
   Weight _weight;
+  OptionalGrade _grade;
 
 public:
   Assessment(const std::string& name, const Weight& weight, const OptionalGrade& grade);
