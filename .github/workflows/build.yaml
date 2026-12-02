@@ -6,9 +6,23 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    name: ${{ matrix.compiler }} ${{ matrix.preset }}
+    runs-on: ubuntu-26.04
+
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++-15, clang++]
+        preset: [debug, release]
 
     steps:
       - name: Checkout repository
@@ -17,5 +31,12 @@ jobs:
       - name: Install Ninja
         run: sudo apt-get update && sudo apt-get install -y ninja-build
 
+      - name: Configure
+        run: >
+          cmake --preset default
+          -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
+          -DCMAKE_CXX_FLAGS="-Wall -Wextra"
+          -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+
       - name: Build
-        run: make release
+        run: cmake --build --preset ${{ matrix.preset }} --parallel
