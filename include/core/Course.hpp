@@ -2,6 +2,7 @@
 #define COURSE_HPP
 
 #include "core/Assessment.hpp"
+#include "core/CategoryRule.hpp"
 #include "core/Error.hpp"
 #include "core/Grade.hpp"
 
@@ -9,6 +10,7 @@ class Course
 {
 private:
   std::unordered_map<std::string, Assessment> _assessments;
+  std::unordered_map<std::string, CategoryRule> _categories;
   std::string _code;
 
 public:
@@ -31,6 +33,8 @@ public:
 
   Result<void> addAssessment(const Assessment& a);
   Result<void> removeAssessment(const std::string& name);
+
+  Result<void> addCategory(const std::string& name, const CategoryRule& category);
 
   friend void to_json(nlohmann::json& j, const Course& c);
 };

@@ -32,6 +32,7 @@ add_library(core STATIC
   src/core/Grade.cpp
   src/core/Weight.cpp
   src/core/Utility.cpp
+  src/core/CategoryRule.cpp
 )
 
 # Set json as system include to suppress warnings

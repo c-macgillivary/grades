@@ -27,6 +27,12 @@ void printErrorMessage(const Error& error)
   case ErrorCode::AssessmentNotFound:
     std::cerr << "Assessment " << error.context << " does not exist" << std::endl;
     break;
+  case ErrorCode::CategoryAlreadyExists:
+    std::cerr << "Category " << error.context << " already exists" << std::endl;
+    break;
+  case ErrorCode::InvalidCategoryName:
+    std::cerr << error.context << " is an invalid category name" << std::endl;
+    break;
   case ErrorCode::CouldNotSaveDataToFile:
     std::cerr << "Could not open file " << error.context << " for writing" << std::endl;
     break;

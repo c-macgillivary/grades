@@ -14,6 +14,9 @@ enum class ErrorCode
   AssessmentNotFound,
   AssessmentAlreadyExists,
 
+  InvalidCategoryName,
+  CategoryAlreadyExists,
+
   CouldNotSaveDataToFile,
 
   InvalidGrade,

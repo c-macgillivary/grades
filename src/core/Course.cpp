@@ -52,11 +52,24 @@ Result<void> Course::removeAssessment(const std::string& name)
   return {};
 }
 
+Result<void> Course::addCategory(const std::string& name, const CategoryRule& category)
+{
+  if (not CategoryRule::isValidName(name))
+    return fail(ErrorCode::InvalidCategoryName, "\"" + name + "\"");
+
+  if (_categories.contains(name))
+    return fail(ErrorCode::CategoryAlreadyExists, name);
+
+  _categories.emplace(name, category);
+  return {};
+}
+
 void to_json(nlohmann::json& j, const Course& c)
 {
   j = {
     { "code", c._code },
-    { "assessments", c._assessments }
+    { "assessments", c._assessments },
+    { "categories", c._categories }
   };
 }
 
@@ -73,6 +86,22 @@ Result<Course> courseFromJson(const nlohmann::json& j)
 
     if (!course.addAssessment(*assessment))
       return fail(ErrorCode::DuplicateAssessmentInJSON, name);
+  }
+
+  if (j.contains("categories"))
+  {
+    for (const auto& [name, categoryJson] : j.at("categories").items())
+    {
+      auto category = categoryRuleFromJson(categoryJson);
+
+      if (!category)
+        return fail(category.error());
+
+      auto result = course.addCategory(name, *category);
+
+      if (!result)
+        return fail(result.error());
+    }
   }
 
   return course;
