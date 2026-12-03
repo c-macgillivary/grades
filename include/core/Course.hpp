@@ -30,7 +30,6 @@ public:
   Result<OptionalGrade> updateGrade(const std::string& name, const Grade& grade);
 
   Result<void> addAssessment(const Assessment& a);
-  Result<void> addAssessment(const std::string& name, const Weight& weight, const OptionalGrade& grade);
   Result<void> removeAssessment(const std::string& name);
 
   friend void to_json(nlohmann::json& j, const Course& c);

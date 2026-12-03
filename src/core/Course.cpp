@@ -31,20 +31,14 @@ Result<OptionalGrade> Course::updateGrade(const std::string& name, const Grade& 
 
 Result<void> Course::addAssessment(const Assessment& a)
 {
-  if (_assessments.contains(a.getName()))
-    return fail(ErrorCode::AssessmentAlreadyExists, a.getName());
+  const std::string& name = a.getName();
+  if (not Assessment::isValidName(name))
+    return fail(ErrorCode::InvalidAssessmentName, "\"" + name + "\"");
 
-  _assessments.emplace(a.getName(), a);
-  return {};
-}
-
-Result<void> Course::addAssessment(const std::string& name, const Weight& weight, const OptionalGrade& grade)
-{
   if (_assessments.contains(name))
     return fail(ErrorCode::AssessmentAlreadyExists, name);
 
-  _assessments.try_emplace(name, name, weight, grade);
-
+  _assessments.emplace(name, a);
   return {};
 }
 

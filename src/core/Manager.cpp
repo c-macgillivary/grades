@@ -8,26 +8,19 @@
 
 Result<void> Manager::addCourse(const std::string& code)
 {
+  return addCourse(Course(code));
+}
+
+Result<void> Manager::addCourse(const Course& course)
+{
+  const std::string& code = course.getCode();
   if (not Course::isValidCode(code))
     return fail(ErrorCode::InvalidCourseCode, "\"" + code + "\"");
 
   if (_courses.contains(code))
     return fail(ErrorCode::CourseAlreadyExists, code);
 
-  _courses.emplace(code, code);
-
-  return {};
-}
-
-Result<void> Manager::addCourse(const Course& course)
-{
-  if (not Course::isValidCode(course.getCode()))
-    return fail(ErrorCode::InvalidCourseCode, "\"" + course.getCode() + "\"");
-
-  if (_courses.contains(course.getCode()))
-    return fail(ErrorCode::CourseAlreadyExists, course.getCode());
-
-  _courses.emplace(course.getCode(), course);
+  _courses.emplace(code, course);
   return {};
 }
 
@@ -43,13 +36,10 @@ Result<void> Manager::removeCourse(const std::string& code)
 
 Result<void> Manager::addAssessment(const std::string& code, const std::string& name, const Weight& weight, const OptionalGrade& grade)
 {
-  if (not Assessment::isValidName(name))
-    return fail(ErrorCode::InvalidAssessmentName, "\"" + name + "\"");
-
   if (not _courses.contains(code))
     return fail(ErrorCode::CourseNotFound, code);
 
-  return _courses.at(code).addAssessment(name, weight, grade);
+  return _courses.at(code).addAssessment(Assessment(name, weight, grade));
 }
 
 Result<void> Manager::removeAssessment(const std::string& code, const std::string& name)
