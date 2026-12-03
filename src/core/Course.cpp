@@ -10,9 +10,7 @@ Course::Course(const std::string& code) :
 
 bool Course::isValidCode(const std::string& code)
 {
-  if (isWhitespace(code))
-    return false;
-  return true;
+  return not isWhitespace(code);
 }
 
 Result<OptionalGrade> Course::getGrade(const std::string& name) const

@@ -11,9 +11,7 @@ Assessment::Assessment(const std::string& name, const Weight& weight, const Opti
 
 bool Assessment::isValidName(const std::string& code)
 {
-  if (isWhitespace(code))
-    return false;
-  return true;
+  return not isWhitespace(code);
 }
 
 OptionalGrade Assessment::setGrade(const Grade& grade)
