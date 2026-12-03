@@ -38,6 +38,10 @@ Result<void> Course::addAssessment(const Assessment& a)
   if (_assessments.contains(name))
     return fail(ErrorCode::AssessmentAlreadyExists, name);
 
+  auto category = a.getCategory();
+  if (category and not _categories.contains(*category))
+    return fail(ErrorCode::CategoryNotFound, *category);
+
   _assessments.emplace(name, a);
   return {};
 }
@@ -77,17 +81,6 @@ Result<Course> courseFromJson(const nlohmann::json& j)
 {
   Course course(j.at("code").get<std::string>());
 
-  for (const auto& [name, assessmentJson] : j.at("assessments").items())
-  {
-    auto assessment = assessmentFromJson(assessmentJson);
-
-    if (!assessment)
-      return fail(assessment.error());
-
-    if (!course.addAssessment(*assessment))
-      return fail(ErrorCode::DuplicateAssessmentInJSON, name);
-  }
-
   if (j.contains("categories"))
   {
     for (const auto& [name, categoryJson] : j.at("categories").items())
@@ -102,6 +95,19 @@ Result<Course> courseFromJson(const nlohmann::json& j)
       if (!result)
         return fail(result.error());
     }
+  }
+
+  for (const auto& [name, assessmentJson] : j.at("assessments").items())
+  {
+    auto assessment = assessmentFromJson(assessmentJson);
+
+    if (!assessment)
+      return fail(assessment.error());
+
+    auto result = course.addAssessment(*assessment);
+
+    if (!result)
+      return fail(result.error());
   }
 
   return course;

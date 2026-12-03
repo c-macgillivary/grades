@@ -15,6 +15,7 @@ enum class ErrorCode
   AssessmentAlreadyExists,
 
   InvalidCategoryName,
+  CategoryNotFound,
   CategoryAlreadyExists,
 
   CouldNotSaveDataToFile,
@@ -24,7 +25,9 @@ enum class ErrorCode
   InvalidWeight,
 
   DuplicateAssessmentInJSON,
-  DuplicateCourseInJSON
+  DuplicateCourseInJSON,
+
+  InvalidAssessmentInJSON
 };
 
 struct Error

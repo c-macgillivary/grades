@@ -19,7 +19,10 @@ Result<OptionalGrade> currentGrade(const Course& course)
     if (!grade)
       continue;
 
-    Weight weight = a.getWeight();
+    if (a.isInCategory())
+      continue;
+
+    Weight weight = *(a.getOwnWeight());
 
     assessedWeight += weight.value();
     achievedScore += grade->ratio() * weight.value();

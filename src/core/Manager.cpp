@@ -39,7 +39,7 @@ Result<void> Manager::addAssessment(const std::string& code, const std::string& 
   if (not _courses.contains(code))
     return fail(ErrorCode::CourseNotFound, code);
 
-  return _courses.at(code).addAssessment(Assessment(name, weight, grade));
+  return _courses.at(code).addAssessment(Assessment(name, grade, weight));
 }
 
 Result<void> Manager::removeAssessment(const std::string& code, const std::string& name)

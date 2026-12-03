@@ -1,12 +1,34 @@
 #include "core/Assessment.hpp"
 #include "core/Grade.hpp"
 #include "core/Utility.hpp"
+#include <optional>
 
-Assessment::Assessment(const std::string& name, const Weight& weight, const OptionalGrade& grade) :
+Assessment::Assessment(const std::string& name, const OptionalGrade& grade, const Weight& weight) :
   _name(name),
-  _weight(weight),
-  _grade(grade)
+  _grade(grade),
+  _weightOrCategory(weight)
 {
+}
+
+Assessment::Assessment(const std::string& name, const OptionalGrade& grade, const std::string& category) :
+  _name(name),
+  _grade(grade),
+  _weightOrCategory(category)
+{
+}
+
+std::optional<Weight> Assessment::getOwnWeight() const
+{
+  if (auto weight = std::get_if<Weight>(&_weightOrCategory))
+    return *weight;
+  return std::nullopt;
+}
+
+std::optional<std::string> Assessment::getCategory() const
+{
+  if (auto str = std::get_if<std::string>(&_weightOrCategory))
+    return *str;
+  return std::nullopt;
 }
 
 bool Assessment::isValidName(const std::string& code)
@@ -26,17 +48,17 @@ void to_json(nlohmann::json& j, const Assessment& a)
   j = {
     { "name", a._name },
     { "grade", a._grade },
-    { "weight", a._weight }
   };
+
+  if (auto category = a.getCategory())
+    j["category"] = *category;
+  else
+    j["weight"] = *(a.getOwnWeight());
 }
 
 Result<Assessment> assessmentFromJson(const nlohmann::json& j)
 {
-  auto weight = weightFromJson(j.at("weight"));
-
-  if (!weight)
-    return fail(weight.error());
-
+  std::string name = j.at("name").get<std::string>();
   OptionalGrade grade = std::nullopt;
 
   if (!j.at("grade").is_null())
@@ -49,5 +71,27 @@ Result<Assessment> assessmentFromJson(const nlohmann::json& j)
     grade = *result;
   }
 
-  return Assessment(j.at("name").get<std::string>(), *weight, grade);
+  bool hasWeight = j.contains("weight");
+  bool hasCategory = j.contains("category");
+
+  if (hasWeight and hasCategory)
+    return fail(ErrorCode::InvalidAssessmentInJSON, name);
+
+  if (hasWeight)
+  {
+    auto weight = weightFromJson(j.at("weight"));
+
+    if (!weight)
+      return fail(weight.error());
+
+    return Assessment(name, grade, *weight);
+  }
+  else if (hasCategory)
+  {
+    return Assessment(name, grade, j.at("category").get<std::string>());
+  }
+  else
+  {
+    return fail(ErrorCode::InvalidAssessmentInJSON, "\"" + name + "\"");
+  }
 }

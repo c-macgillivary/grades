@@ -30,6 +30,9 @@ void printErrorMessage(const Error& error)
   case ErrorCode::CategoryAlreadyExists:
     std::cerr << "Category " << error.context << " already exists" << std::endl;
     break;
+  case ErrorCode::CategoryNotFound:
+    std::cerr << "Category " << error.context << " does not exist" << std::endl;
+    break;
   case ErrorCode::InvalidCategoryName:
     std::cerr << error.context << " is an invalid category name" << std::endl;
     break;
@@ -50,6 +53,9 @@ void printErrorMessage(const Error& error)
     break;
   case ErrorCode::DuplicateCourseInJSON:
     std::cerr << "Invalid save file. Duplicate course " << error.context << std::endl;
+    break;
+  case ErrorCode::InvalidAssessmentInJSON:
+    std::cerr << "Invalid assessment " << error.context << " in save file." << std::endl;
     break;
   }
 }
