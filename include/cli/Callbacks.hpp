@@ -16,6 +16,9 @@ void removeAssessmentCallback(Manager& manager, const std::string& code, const s
 void updateGradeCallback(Manager& manager, const std::string& code, const std::string& name, const std::string& gradeInput);
 void showGradeCallback(Manager& manager, bool showScore, bool showExact, const std::string& code, const std::string& name);
 
+void addCategoryCallback(Manager& manager, const std::string& code, const std::string& name, const std::string& weightInput);
+void removeCategoryCallback(Manager& manager, const std::string& code, const std::string& name, bool force);
+
 void dumpCallback(Manager& manager);
 void cleanCallback(Manager& manager);
 

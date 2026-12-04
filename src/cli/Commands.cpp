@@ -104,11 +104,44 @@ void registerGradeCommands(CLI::App& app, Manager& manager)
                        { showGradeCallback(manager, showScore, showExact, code, name); });
 }
 
+void registerCategoryCommands(CLI::App& app, Manager& manager)
+{
+  // category subcommand
+  auto category_cmd = app.add_subcommand("category", "Manage categories of assessments in a course");
+  category_cmd->alias("t");
+  category_cmd->require_subcommand(1);
+
+  // category add command
+  auto category_add = category_cmd->add_subcommand("add", "Add a category");
+  static std::string code = "";
+  static std::string name = "";
+  static std::string weight = "";
+
+  category_add->alias("a");
+  category_add->add_option("<course_code>", code, "The course to add the category to")->required()->transform(trimWhitespace);
+  category_add->add_option("<category_name>", name, "The name of the category to add")->required()->transform(trimWhitespace);
+  category_add->add_option("<category_weight>", weight, "Weight of the category towards the final grade, split equally among its assessments\nInput either as a percentage of final grade (20) or points (20/100)")->required()->transform(trimWhitespace);
+  category_add->callback([&]()
+                         { addCategoryCallback(manager, code, name, weight); });
+
+  // category remove command
+  auto category_remove = category_cmd->add_subcommand("remove", "Remove a category");
+  static bool force = false;
+
+  category_remove->alias("r");
+  category_remove->add_option("<course_code>", code, "The course to remove the category from")->required()->transform(trimWhitespace);
+  category_remove->add_option("<category_name>", name, "The name of the category to remove")->required()->transform(trimWhitespace);
+  category_remove->add_flag("-f,--force", force, "Force delete any assessments in non-empty categories");
+  category_remove->callback([&]()
+                            { removeCategoryCallback(manager, code, name, force); });
+}
+
 void registerCommands(CLI::App& app, Manager& manager)
 {
   registerCourseCommands(app, manager);
   registerAssessmentCommands(app, manager);
   registerGradeCommands(app, manager);
+  registerCategoryCommands(app, manager);
 
   auto dump = app.add_subcommand("dump", "DEBUG: Dump all saved data to the screen");
   dump->alias("d");

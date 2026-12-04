@@ -258,6 +258,48 @@ void showGradeCallback(Manager& manager, bool showScore, bool showExact, const s
   }
 }
 
+void addCategoryCallback(Manager& manager, const std::string& code, const std::string& name, const std::string& weightInput)
+{
+  if (not CategoryRule::isValidName(name))
+  {
+    std::cerr << "Could not add category \"" << name << "\"" << std::endl;
+    printErrorMessage({ ErrorCode::InvalidCategoryName, "\"" + name + "\"" });
+    exit(1);
+  }
+
+  auto weight = Weight::create(parseInput(weightInput));
+
+  if (!weight)
+  {
+    std::cerr << "Could not add category " << name << std::endl;
+    printErrorMessage(weight.error());
+    exit(1);
+  }
+
+  auto result = manager.addCategory(code, name, *weight);
+  if (!result)
+  {
+    std::cerr << "Could not add category " << name << std::endl;
+    printErrorMessage(result.error());
+    exit(1);
+  }
+  else
+    std::cout << "Successfully added category " << name << " to " << code << std::endl;
+}
+
+void removeCategoryCallback(Manager& manager, const std::string& code, const std::string& name, bool force)
+{
+  auto result = manager.removeCategory(code, name, force);
+  if (!result)
+  {
+    std::cerr << "Could not remove category " << name << std::endl;
+    printErrorMessage(result.error());
+    exit(1);
+  }
+  else
+    std::cout << "Successfully removed category " << name << std::endl;
+}
+
 void dumpCallback(Manager& manager)
 {
   std::cout << manager.dump() << '\n';
