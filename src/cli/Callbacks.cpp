@@ -7,7 +7,6 @@
 #include "core/Error.hpp"
 #include "core/Grade.hpp"
 #include "core/Manager.hpp"
-#include "core/Utility.hpp"
 
 std::pair<double, double> parseInput(const std::string& input)
 {
@@ -79,7 +78,7 @@ std::string gradeToScore(const Grade& grade)
 
 void addCourseCallback(Manager& manager, const std::string& code)
 {
-  if (isWhitespace(code))
+  if (not Course::isValidCode(code))
   {
     std::cerr << "Could not add course \"" << code << "\"" << std::endl;
     printErrorMessage({ ErrorCode::InvalidCourseCode, "\"" + code + "\"" });
@@ -120,9 +119,9 @@ void listCoursesCallback(Manager& manager)
       std::cout << code << std::endl;
 }
 
-void addAssessmentCallback(Manager& manager, const std::string& code, const std::string& name, const std::string& weightInput, const std::string& gradeInput)
+void addAssessmentCallback(Manager& manager, const std::string& code, const std::string& name, const std::string& weightInput, const std::optional<std::string>& gradeInput)
 {
-  if (isWhitespace(name))
+  if (not Assessment::isValidName(name))
   {
     std::cerr << "Could not add assessment \"" << name << "\"" << std::endl;
     printErrorMessage({ ErrorCode::InvalidAssessmentName, "\"" + name + "\"" });
@@ -140,9 +139,9 @@ void addAssessmentCallback(Manager& manager, const std::string& code, const std:
 
   OptionalGrade grade = std::nullopt;
 
-  if (gradeInput != "") // if the user inputted a grade
+  if (gradeInput) // if the user inputted a grade
   {
-    auto gradeResult = Grade::create(parseInput(gradeInput));
+    auto gradeResult = Grade::create(parseInput(*gradeInput));
 
     if (!gradeResult)
     {

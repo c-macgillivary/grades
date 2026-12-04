@@ -3,7 +3,7 @@
 
 bool CategoryRule::isValidName(const std::string& name)
 {
-  return not isWhitespace(name);
+  return not name.empty() and not trailingWhitespace(name) and not leadingWhitespace(name);
 }
 
 void to_json(nlohmann::json& j, const CategoryRule& r)

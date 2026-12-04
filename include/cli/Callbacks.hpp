@@ -2,6 +2,7 @@
 #define CALLBACKS_HPP
 
 #include <string>
+#include <optional>
 
 #include "core/Manager.hpp"
 
@@ -9,7 +10,7 @@ void addCourseCallback(Manager& manager, const std::string& code);
 void removeCourseCallback(Manager& manager, const std::string& code);
 void listCoursesCallback(Manager& manager);
 
-void addAssessmentCallback(Manager& manager, const std::string& code, const std::string& name, const std::string& weightInput, const std::string& gradeInput);
+void addAssessmentCallback(Manager& manager, const std::string& code, const std::string& name, const std::string& weightInput, const std::optional<std::string>& gradeInput);
 void removeAssessmentCallback(Manager& manager, const std::string& code, const std::string& name);
 
 void updateGradeCallback(Manager& manager, const std::string& code, const std::string& name, const std::string& gradeInput);

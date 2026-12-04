@@ -2,6 +2,7 @@
 
 #include "cli/Callbacks.hpp"
 #include "cli/Commands.hpp"
+#include "core/Utility.hpp"
 
 void registerCourseCommands(CLI::App& app, Manager& manager)
 {
@@ -14,14 +15,14 @@ void registerCourseCommands(CLI::App& app, Manager& manager)
   auto course_add = course_cmd->add_subcommand("add", "Add courses");
   course_add->alias("a");
   static std::string code = "";
-  course_add->add_option("<course_code>", code, "Code of the course to be added")->required();
+  course_add->add_option("<course_code>", code, "Code of the course to be added")->required()->transform(trimWhitespace);
   course_add->callback([&]()
                        { addCourseCallback(manager, code); });
 
   // course remove subcommand
   auto course_remove = course_cmd->add_subcommand("remove", "Remove courses");
   course_remove->alias("r");
-  course_remove->add_option("<course_code>", code, "Code of the course to be removed")->required();
+  course_remove->add_option("<course_code>", code, "Code of the course to be removed")->required()->transform(trimWhitespace);
   course_remove->callback([&]()
                           { removeCourseCallback(manager, code); });
 
@@ -47,18 +48,23 @@ void registerAssessmentCommands(CLI::App& app, Manager& manager)
   static std::string grade = "";
 
   assessments_add->alias("a");
-  assessments_add->add_option("<course_code>", code, "Code of the course with the assessment")->required();
-  assessments_add->add_option("<assessment_name>", name, "Name of the assessment to be added")->required();
-  assessments_add->add_option("<weight>", weight, "Weight of the assessment towards the final grade\nInput either as a percentage of final grade (83.7) or points (25.5/30)")->required();
-  assessments_add->add_option("grade", grade, "Grade achieved, either as a percentage (83.7) or points (25.5/30)");
-  assessments_add->callback([&]()
-                            { addAssessmentCallback(manager, code, name, weight, grade); });
+  assessments_add->add_option("<course_code>", code, "Code of the course with the assessment")->required()->transform(trimWhitespace);
+  assessments_add->add_option("<assessment_name>", name, "Name of the assessment to be added")->required()->transform(trimWhitespace);
+  assessments_add->add_option("<weight>", weight, "Weight of the assessment towards the final grade\nInput either as a percentage of final grade (83.7) or points (25.5/30)")->required()->transform(trimWhitespace);
+  auto a_a_grade = assessments_add->add_option("grade", grade, "Grade achieved, either as a percentage (83.7) or points (25.5/30)");
+  assessments_add->callback([&, a_a_grade]()
+                            {
+                              std::optional<std::string> gradeInput;
+                              if (a_a_grade->count() > 0)
+                                gradeInput = grade;
+                              addAssessmentCallback(manager, code, name, weight, gradeInput);
+                            });
 
   // assessment remove subcommand
   auto assessments_remove = assessments_cmd->add_subcommand("remove", "Remove assessments");
   assessments_remove->alias("r");
-  assessments_remove->add_option("<course_code>", code, "Code of the course with the assessment")->required();
-  assessments_remove->add_option("<assessment_name>", name, "Name of the assessment to be removed")->required();
+  assessments_remove->add_option("<course_code>", code, "Code of the course with the assessment")->required()->transform(trimWhitespace);
+  assessments_remove->add_option("<assessment_name>", name, "Name of the assessment to be removed")->required()->transform(trimWhitespace);
   assessments_remove->callback([&]()
                                { removeAssessmentCallback(manager, code, name); });
 }
@@ -77,9 +83,9 @@ void registerGradeCommands(CLI::App& app, Manager& manager)
   static std::string grade = "";
 
   grade_update->alias("u");
-  grade_update->add_option("<course_code>", code, "The course which has the grade to be updated")->required();
-  grade_update->add_option("<assessment_name>", name, "The assessment's grade to be updated")->required();
-  grade_update->add_option("<new_grade>", grade, "The new grade on the assessment")->required();
+  grade_update->add_option("<course_code>", code, "The course which has the grade to be updated")->required()->transform(trimWhitespace);
+  grade_update->add_option("<assessment_name>", name, "The assessment's grade to be updated")->required()->transform(trimWhitespace);
+  grade_update->add_option("<new_grade>", grade, "The new grade on the assessment")->required()->transform(trimWhitespace);
   grade_update->callback([&]()
                          { updateGradeCallback(manager, code, name, grade); });
 
@@ -91,7 +97,7 @@ void registerGradeCommands(CLI::App& app, Manager& manager)
   grade_show->alias("s");
   grade_show->add_flag("-s,--score", showScore, "Show assessment grade as a score out of X points");
   grade_show->get_formatter()->column_width(35);
-  grade_show->add_option("<course_code>", code, "The course the grade is in")->required();
+  grade_show->add_option("<course_code>", code, "The course the grade is in")->required()->transform(trimWhitespace);
   grade_show->add_option("assessment_name", name, "The assessment's grade to be shown. Leave blank to show course grade");
   grade_show->add_flag("-e,--exact", showExact, "Show exact grade (no rounding)")->excludes("assessment_name", "-s");
   grade_show->callback([&]()

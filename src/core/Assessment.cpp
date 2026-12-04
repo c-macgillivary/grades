@@ -31,9 +31,9 @@ std::optional<std::string> Assessment::getCategory() const
   return std::nullopt;
 }
 
-bool Assessment::isValidName(const std::string& code)
+bool Assessment::isValidName(const std::string& name)
 {
-  return not isWhitespace(code);
+  return not name.empty() and not trailingWhitespace(name) and not leadingWhitespace(name);
 }
 
 OptionalGrade Assessment::setGrade(const Grade& grade)
