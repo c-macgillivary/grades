@@ -36,6 +36,10 @@ void printErrorMessage(const Error& error)
   case ErrorCode::InvalidCategoryName:
     std::cerr << error.context << " is an invalid category name" << std::endl;
     break;
+  case ErrorCode::CategoryNotEmpty:
+    std::cerr << "Failed to remove non-empty category " << error.context
+              << ". Delete the assessments inside it or use --force" << std::endl;
+    break;
   case ErrorCode::CouldNotSaveDataToFile:
     std::cerr << "Could not open file " << error.context << " for writing" << std::endl;
     break;

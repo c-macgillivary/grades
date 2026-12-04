@@ -64,6 +64,24 @@ Result<void> Course::addCategory(const std::string& name, const CategoryRule& ca
   return {};
 }
 
+Result<void> Course::removeCategory(const std::string& name, bool force)
+{
+  if (not _categories.contains(name))
+    return fail(ErrorCode::CategoryNotFound, name);
+
+  auto assessments = assessmentsInCategory(name);
+
+  if (not assessments.empty() and not force)
+    return fail(ErrorCode::CategoryNotEmpty, name);
+
+  _categories.erase(name);
+
+  for (const std::string& aName : assessments)
+    _assessments.erase(aName);
+
+  return {};
+}
+
 Weight Course::effectiveWeight(const std::string& name) const
 {
   assert(_assessments.contains(name));

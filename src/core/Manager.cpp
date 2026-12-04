@@ -1,6 +1,7 @@
 #include <fstream>
 #include <nlohmann/json.hpp>
 
+#include "core/Assessment.hpp"
 #include "core/Calculate.hpp"
 #include "core/Config.hpp"
 #include "core/Error.hpp"
@@ -33,12 +34,12 @@ Result<void> Manager::removeCourse(const std::string& code)
   return {};
 }
 
-Result<void> Manager::addAssessment(const std::string& code, const std::string& name, const Weight& weight, const OptionalGrade& grade)
+Result<void> Manager::addAssessment(const std::string& code, const std::string& name, const WeightOrCategory& weightOrCategory, const OptionalGrade& grade)
 {
   if (not _courses.contains(code))
     return fail(ErrorCode::CourseNotFound, code);
 
-  return _courses.at(code).addAssessment(name, Assessment(grade, weight));
+  return _courses.at(code).addAssessment(name, Assessment(grade, weightOrCategory));
 }
 
 Result<void> Manager::removeAssessment(const std::string& code, const std::string& name)
@@ -71,6 +72,22 @@ Result<OptionalGrade> Manager::getCurrentGrade(const std::string& code) const
     return fail(ErrorCode::CourseNotFound, code);
 
   return Calculate::currentGrade(_courses.at(code));
+}
+
+Result<void> Manager::addCategory(const std::string& code, const std::string& name, const Weight& weight)
+{
+  if (not _courses.contains(code))
+    return fail(ErrorCode::CourseNotFound, code);
+
+  return _courses.at(code).addCategory(name, CategoryRule(weight));
+}
+
+Result<void> Manager::removeCategory(const std::string& code, const std::string& name, bool force)
+{
+  if (not _courses.contains(code))
+    return fail(ErrorCode::CourseNotFound, code);
+
+  return _courses.at(code).removeCategory(name, force);
 }
 
 std::string Manager::dump() const

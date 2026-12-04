@@ -17,6 +17,7 @@ enum class ErrorCode
   InvalidCategoryName,
   CategoryNotFound,
   CategoryAlreadyExists,
+  CategoryNotEmpty,
 
   CouldNotSaveDataToFile,
 

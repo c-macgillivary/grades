@@ -29,6 +29,7 @@ public:
   Result<void> removeAssessment(const std::string& name);
 
   Result<void> addCategory(const std::string& name, const CategoryRule& category);
+  Result<void> removeCategory(const std::string& name, bool force = false);
 
   Weight effectiveWeight(const std::string& name) const;
 
