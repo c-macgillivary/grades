@@ -217,7 +217,7 @@ void showGradeCallback(Manager& manager, bool showScore, bool showExact, const s
 
     if (*result == std::nullopt)
     {
-      std::cout << "Cannot calulate grade. No marks have been entered for " << code << std::endl;
+      std::cout << "Cannot calculate grade. No weighted marks have been entered for " << code << std::endl;
       return;
     }
 

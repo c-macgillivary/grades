@@ -27,12 +27,12 @@ Result<OptionalGrade> currentGrade(const Course& course)
     // std::cout << "Total assessed weight is " << assessedWeight << std::endl;
   }
 
+  if (assessedWeight == 0.0) // If no assessments have been graded
+    return std::nullopt;
+
   auto current = Grade::create(achievedScore * 100, assessedWeight * 100);
   if (!current)
     return fail(ErrorCode::InvalidCurrentGrade, std::format("{}/{}", achievedScore, assessedWeight));
-
-  if (assessedWeight == 0.0) // If no assessments have been graded
-    return std::nullopt;
 
   return current;
 }
