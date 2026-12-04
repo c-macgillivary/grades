@@ -20,7 +20,7 @@ def main() -> int:
                  {"error": True, "expected_returncode": 109}),
                 (("Create a course before clean tests", "c", "a", "CS145"),
                  {"stdout_contains": "Successfully added course CS145"}),
-                (("Add an assessment before clean tests", "a", "a", "CS145", "Quiz", "20", "80"),
+                (("Add an assessment before clean tests", "a", "a", "CS145", "Quiz", "-w", "20", "80"),
                  {"stdout_contains": "Successfully added assessment Quiz"}),
 
                 # Every response other than the exact token "clean" declines.

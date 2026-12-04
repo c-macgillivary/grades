@@ -46,19 +46,26 @@ void registerAssessmentCommands(CLI::App& app, Manager& manager)
   static std::string name = "";
   static std::string weight = "";
   static std::string grade = "";
+  static std::string categoryName = "";
 
   assessments_add->alias("a");
   assessments_add->add_option("<course_code>", code, "Code of the course with the assessment")->required()->transform(trimWhitespace);
   assessments_add->add_option("<assessment_name>", name, "Name of the assessment to be added")->required()->transform(trimWhitespace);
-  assessments_add->add_option("<weight>", weight, "Weight of the assessment towards the final grade\nInput either as a percentage of final grade (83.7) or points (25.5/30)")->required()->transform(trimWhitespace);
   auto a_a_grade = assessments_add->add_option("grade", grade, "Grade achieved, either as a percentage (83.7) or points (25.5/30)");
-  assessments_add->callback([&, a_a_grade]()
-                            {
-                              std::optional<std::string> gradeInput;
-                              if (a_a_grade->count() > 0)
-                                gradeInput = grade;
-                              addAssessmentCallback(manager, code, name, weight, gradeInput);
-                            });
+  auto weightOrCategory = assessments_add->add_option_group("weight or category");
+  weightOrCategory->add_option("-w,--weight", weight, "Weight of the assessment towards the final grade\nInput either as a percentage of final grade (83.7) or points (25.5/30)")->transform(trimWhitespace);
+  auto a_a_category = weightOrCategory->add_option("-c,--category", categoryName, "Category to add the assessment to, instead of giving it its own weight")->transform(trimWhitespace);
+  weightOrCategory->require_option(1);
+  assessments_add->callback([&, a_a_grade, a_a_category]()
+      {
+        std::optional<std::string> gradeInput;
+        if (a_a_grade->count() > 0)
+          gradeInput = grade;
+        if (a_a_category->count() > 0)
+          addAssessmentCallback(manager, code, name, categoryName, gradeInput, true);
+        else
+          addAssessmentCallback(manager, code, name, weight, gradeInput);
+      });
 
   // assessment remove subcommand
   auto assessments_remove = assessments_cmd->add_subcommand("remove", "Remove assessments");

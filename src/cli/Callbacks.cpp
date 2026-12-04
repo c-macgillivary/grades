@@ -119,7 +119,12 @@ void listCoursesCallback(Manager& manager)
       std::cout << code << std::endl;
 }
 
-void addAssessmentCallback(Manager& manager, const std::string& code, const std::string& name, const std::string& weightInput, const std::optional<std::string>& gradeInput)
+void addAssessmentCallback(Manager& manager,
+                           const std::string& code,
+                           const std::string& name,
+                           const std::string& weightOrCategoryInput,
+                           const std::optional<std::string>& gradeInput,
+                           bool category)
 {
   if (not Assessment::isValidName(name))
   {
@@ -128,13 +133,18 @@ void addAssessmentCallback(Manager& manager, const std::string& code, const std:
     exit(1);
   }
 
-  auto weight = Weight::create(parseInput(weightInput));
+  Result<Weight> weight = Weight::create(0, 1);
 
-  if (!weight)
+  if (not category)
   {
-    std::cerr << "Could not add assessment " << name << std::endl;
-    printErrorMessage(weight.error());
-    exit(1);
+    weight = Weight::create(parseInput(weightOrCategoryInput));
+
+    if (!weight)
+    {
+      std::cerr << "Could not add assessment " << name << std::endl;
+      printErrorMessage(weight.error());
+      exit(1);
+    }
   }
 
   OptionalGrade grade = std::nullopt;
@@ -153,7 +163,11 @@ void addAssessmentCallback(Manager& manager, const std::string& code, const std:
     grade = *gradeResult;
   }
 
-  auto result = manager.addAssessment(code, name, *weight, grade);
+  Result<void> result;
+  if (category)
+    result = manager.addAssessment(code, name, weightOrCategoryInput, grade);
+  else
+    result = manager.addAssessment(code, name, *weight, grade);
 
   if (result)
     std::cout << "Successfully added assessment " << name << " to " << code << std::endl;
