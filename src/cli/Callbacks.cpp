@@ -170,7 +170,7 @@ void removeAssessmentCallback(Manager& manager, const std::string& code, const s
 {
   auto result = manager.removeAssessment(code, name);
   if (result)
-    std::cout << "Successfully removed assessment " << name << " to " << code << std::endl;
+    std::cout << "Successfully removed assessment " << name << " from " << code << std::endl;
   else
   {
     std::cerr << "Could not remove assessment " << name << " from " << code << std::endl;
