@@ -1,3 +1,5 @@
+#include <cassert>
+
 #include "core/Course.hpp"
 #include "core/Error.hpp"
 #include "core/Grade.hpp"
@@ -60,6 +62,39 @@ Result<void> Course::addCategory(const std::string& name, const CategoryRule& ca
 
   _categories.emplace(name, category);
   return {};
+}
+
+Weight Course::effectiveWeight(const std::string& name) const
+{
+  assert(_assessments.contains(name));
+  const Assessment& a = _assessments.at(name);
+
+  if (a.isInCategory())
+  {
+    std::string category = *(a.getCategory());
+    int split = assessmentsInCategory(category).size();
+
+    // Must be at least one assessment in the category
+    assert(split > 0);
+
+    Weight catWeight = _categories.at(category).weight;
+    double part = catWeight.numerator() / split;
+    double total = catWeight.denominator();
+
+    return *(Weight::create(part, total));
+  }
+
+  return *(a.getOwnWeight());
+}
+
+std::vector<std::string> Course::assessmentsInCategory(const std::string& category) const
+{
+  std::vector<std::string> inCategory;
+  for (const auto& [name, assessment] : _assessments)
+    if (assessment.getCategory() == category)
+      inCategory.push_back(name);
+
+  return inCategory;
 }
 
 void to_json(nlohmann::json& j, const Course& c)

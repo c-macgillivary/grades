@@ -17,7 +17,7 @@ public:
 
   static bool isValidCode(const std::string& code);
 
-  const std::unordered_map<std::string, Assessment>& getAssessments() const
+  const std::unordered_map<std::string, Assessment>& getRawAssessments() const
   {
     return _assessments;
   }
@@ -30,6 +30,12 @@ public:
 
   Result<void> addCategory(const std::string& name, const CategoryRule& category);
 
+  Weight effectiveWeight(const std::string& name) const;
+
+private:
+  std::vector<std::string> assessmentsInCategory(const std::string& category) const;
+
+public:
   friend void to_json(nlohmann::json& j, const Course& c);
 };
 
