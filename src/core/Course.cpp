@@ -3,11 +3,6 @@
 #include "core/Grade.hpp"
 #include "core/Utility.hpp"
 
-Course::Course(const std::string& code) :
-  _code(code)
-{
-}
-
 bool Course::isValidCode(const std::string& code)
 {
   return not code.empty() and not hasWhitespace(code);
@@ -29,9 +24,8 @@ Result<OptionalGrade> Course::updateGrade(const std::string& name, const Grade& 
   return _assessments.at(name).setGrade(grade);
 }
 
-Result<void> Course::addAssessment(const Assessment& a)
+Result<void> Course::addAssessment(const std::string& name, const Assessment& a)
 {
-  const std::string& name = a.getName();
   if (not Assessment::isValidName(name))
     return fail(ErrorCode::InvalidAssessmentName, "\"" + name + "\"");
 
@@ -71,7 +65,6 @@ Result<void> Course::addCategory(const std::string& name, const CategoryRule& ca
 void to_json(nlohmann::json& j, const Course& c)
 {
   j = {
-    { "code", c._code },
     { "assessments", c._assessments },
     { "categories", c._categories }
   };
@@ -79,7 +72,7 @@ void to_json(nlohmann::json& j, const Course& c)
 
 Result<Course> courseFromJson(const nlohmann::json& j)
 {
-  Course course(j.at("code").get<std::string>());
+  Course course;
 
   if (j.contains("categories"))
   {
@@ -104,7 +97,7 @@ Result<Course> courseFromJson(const nlohmann::json& j)
     if (!assessment)
       return fail(assessment.error());
 
-    auto result = course.addAssessment(*assessment);
+    auto result = course.addAssessment(name, *assessment);
 
     if (!result)
       return fail(result.error());

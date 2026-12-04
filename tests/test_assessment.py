@@ -155,7 +155,7 @@ def main() -> int:
                 (("Assessment names are case-sensitive", "a", "a", "CS145", "percentgrade", "5"),
                  {"stdout_contains": "Successfully added assessment percentgrade"}),
                 (("Case-distinct assessment names both exist", "dump"),
-                 {"stdout_occurrences": {'"PercentGrade"': 2, '"percentgrade"': 2}}),
+                 {"stdout_occurrences": {'"PercentGrade"': 1, '"percentgrade"': 1}}),
 
                 # Remove semantics and state preservation.
                 (("Remove from missing course reports course-not-found", "a", "r", "MISSING", "Quiz"),

@@ -6,14 +6,13 @@
 #include "core/Error.hpp"
 #include "core/Manager.hpp"
 
-Result<void> Manager::addCourse(const std::string& code)
+Result<void> Manager::createCourse(const std::string& code)
 {
-  return addCourse(Course(code));
+  return addCourse(code, Course());
 }
 
-Result<void> Manager::addCourse(const Course& course)
+Result<void> Manager::addCourse(const std::string& code, const Course& course)
 {
-  const std::string& code = course.getCode();
   if (not Course::isValidCode(code))
     return fail(ErrorCode::InvalidCourseCode, "\"" + code + "\"");
 
@@ -39,7 +38,7 @@ Result<void> Manager::addAssessment(const std::string& code, const std::string& 
   if (not _courses.contains(code))
     return fail(ErrorCode::CourseNotFound, code);
 
-  return _courses.at(code).addAssessment(Assessment(name, grade, weight));
+  return _courses.at(code).addAssessment(name, Assessment(grade, weight));
 }
 
 Result<void> Manager::removeAssessment(const std::string& code, const std::string& name)
@@ -120,8 +119,10 @@ Result<void> Manager::load()
     if (!course)
       return fail(course.error());
 
-    if (!addCourse(*course))
-      return fail(ErrorCode::DuplicateCourseInJSON, code);
+    auto result = addCourse(code, *course);
+
+    if (!result)
+      return fail(result.error());
   }
 
   return {};

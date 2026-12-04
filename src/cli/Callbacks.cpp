@@ -85,7 +85,7 @@ void addCourseCallback(Manager& manager, const std::string& code)
     exit(1);
   }
 
-  auto result = manager.addCourse(code);
+  auto result = manager.createCourse(code);
   if (result)
     std::cout << "Successfully added course " << code << std::endl;
   else

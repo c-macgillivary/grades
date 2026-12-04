@@ -11,17 +11,11 @@ class Course
 private:
   std::unordered_map<std::string, Assessment> _assessments;
   std::unordered_map<std::string, CategoryRule> _categories;
-  std::string _code;
 
 public:
-  explicit Course(const std::string& code);
+  Course() = default;
 
   static bool isValidCode(const std::string& code);
-
-  const std::string& getCode() const
-  {
-    return _code;
-  }
 
   const std::unordered_map<std::string, Assessment>& getAssessments() const
   {
@@ -31,7 +25,7 @@ public:
   Result<OptionalGrade> getGrade(const std::string& name) const;
   Result<OptionalGrade> updateGrade(const std::string& name, const Grade& grade);
 
-  Result<void> addAssessment(const Assessment& a);
+  Result<void> addAssessment(const std::string& name, const Assessment& a);
   Result<void> removeAssessment(const std::string& name);
 
   Result<void> addCategory(const std::string& name, const CategoryRule& category);

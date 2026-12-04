@@ -48,14 +48,8 @@ void printErrorMessage(const Error& error)
   case ErrorCode::InvalidCurrentGrade:
     std::cerr << "Invalid current grade: " << error.context << std::endl;
     break;
-  case ErrorCode::DuplicateAssessmentInJSON:
-    std::cerr << "Invalid save file. Duplicate assessment " << error.context << std::endl;
-    break;
-  case ErrorCode::DuplicateCourseInJSON:
-    std::cerr << "Invalid save file. Duplicate course " << error.context << std::endl;
-    break;
   case ErrorCode::InvalidAssessmentInJSON:
-    std::cerr << "Invalid assessment " << error.context << " in save file." << std::endl;
+    std::cerr << "Invalid assessment in save file. Must either belong to a category or have a weight" << std::endl;
     break;
   }
 }

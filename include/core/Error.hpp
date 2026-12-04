@@ -24,9 +24,6 @@ enum class ErrorCode
   InvalidCurrentGrade,
   InvalidWeight,
 
-  DuplicateAssessmentInJSON,
-  DuplicateCourseInJSON,
-
   InvalidAssessmentInJSON
 };
 

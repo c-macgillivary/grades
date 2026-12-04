@@ -8,29 +8,24 @@
 #include "core/Grade.hpp"
 #include "core/Weight.hpp"
 
+using WeightOrCategory = std::variant<Weight, std::string>;
+
 class Assessment
 {
 private:
-  std::string _name = "";
   OptionalGrade _grade;
   // Either the absolute weight of the assessment, or the name of the category it's in
   // Categories split their weight equally among assessments in them
-  std::variant<Weight, std::string> _weightOrCategory;
+  WeightOrCategory _weightOrCategory;
 
 public:
-  Assessment(const std::string& name, const OptionalGrade& grade, const Weight& weight);
-  Assessment(const std::string& name, const OptionalGrade& grade, const std::string& category);
+  Assessment(const OptionalGrade& grade, const WeightOrCategory& weightOrCategory);
 
-  static bool isValidName(const std::string& code);
+  static bool isValidName(const std::string& name);
 
   bool isInCategory() const
   {
     return std::holds_alternative<std::string>(_weightOrCategory);
-  }
-
-  const std::string& getName() const
-  {
-    return _name;
   }
 
   const OptionalGrade& getGrade() const
