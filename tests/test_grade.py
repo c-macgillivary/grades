@@ -111,7 +111,7 @@ def main() -> int:
                  {"expected_stdout": "Grade for Quiz in TEST101 updated from 89% to 0%\n"}),
                 (("Show zero grade", "g", "s", "TEST101", "Quiz"),
                  {"expected_stdout": "Grade for Quiz in TEST101 is 0%\n"}),
-                (("Grades above 100 percent are accepted", "g", "u", "TEST101", "Quiz", "25/20"),
+                (("Grades above 100 percent are accepted as bonus marks", "g", "u", "TEST101", "Quiz", "25/20"),
                  {"expected_stdout": "Grade for Quiz in TEST101 updated from 0% to 125%\n"}),
                 (("Show grade above 100 percent", "g", "s", "TEST101", "Quiz"),
                  {"expected_stdout": "Grade for Quiz in TEST101 is 125%\n"}),

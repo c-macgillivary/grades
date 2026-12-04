@@ -94,8 +94,8 @@ def main() -> int:
                 (("Malformed weight attempts do not insert assessments", "d"),
                  {"stdout_not_contains": ("BadWeight1", "BadWeight2", "BadWeight3", "BadWeight5", "BadWeight6", "BadWeight7", "BadWeight8", "BadWeight9", "BadWeight10", "NegativeWeight1", "NegativeWeight2", "ZeroDenominator", "NegativeDenominator")}),
 
-                # Valid forms and boundaries. The pair-based Weight::create currently
-                # does not enforce part <= total, so weights above 100% are accepted.
+                # Valid forms and boundaries. Weights may be 0% to 100%; anything above
+                # 100% is rejected. Grades above 100% are allowed, for bonus marks.
                 (("Add zero-percent weight", "a", "a", "CS145", "ZeroWeight", "0"),
                  {"stdout_contains": "Successfully added assessment ZeroWeight"}),
                 (("Add 100-percent scalar weight", "a", "a", "CS145", "FullWeight", "100"),
@@ -104,9 +104,9 @@ def main() -> int:
                  {"stdout_contains": "Successfully added assessment PercentWeight"}),
                 (("Add ratio-form weight", "a", "a", "CS145", "RatioWeight", "25.5/30"),
                  {"stdout_contains": "Successfully added assessment RatioWeight"}),
-                (("Add weight above 100 using scalar input (current accepted behaviour)", "a", "a", "CS145", "OverweightScalar", "150"),
+                (("Weight above 100 using scalar input is rejected", "a", "a", "CS145", "OverweightScalar", "150"),
                  {"error": True, "stderr_contains": ("Could not add assessment OverweightScalar", "Invalid weight")}),
-                (("Add weight above 100 using ratio input (current accepted behaviour)", "a", "a", "CS145", "OverweightRatio", "150/100"),
+                (("Weight above 100 using ratio input is rejected", "a", "a", "CS145", "OverweightRatio", "150/100"),
                  {"error": True, "stderr_contains": ("Could not add assessment OverweightRatio", "Invalid weight")}),
                 (("Leading whitespace before a number is accepted", "a", "a", "CS145", "LeadingSpaceWeight", " 7"),
                  {"stdout_contains": "Successfully added assessment LeadingSpaceWeight"}),
@@ -120,7 +120,7 @@ def main() -> int:
                  {"stdout_contains": "Successfully added assessment PercentGrade"}),
                 (("Add an assessment with a ratio grade", "assessment", "add", "CS145", "RatioGrade", "10/20", "17/20"),
                  {"stdout_contains": "Successfully added assessment RatioGrade"}),
-                (("Add an assessment with a grade above 100 percent (accepted)", "a", "a", "CS145", "GradeAbove100", "10", "25/20"),
+                (("A grade above 100 percent is accepted as bonus marks", "a", "a", "CS145", "GradeAbove100", "10", "25/20"),
                  {"stdout_contains": "Successfully added assessment GradeAbove100"}),
                 (("An explicitly empty grade is rejected", "a", "a", "CS145", "EmptyGrade", "10", ""),
                  {"error": True, "stderr_contains": 'Invalid input ""'}),
